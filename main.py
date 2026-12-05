@@ -32,6 +32,7 @@ first):
 Stdlib only. Deterministic: the same bytes on every run.
 """
 
+import hashlib
 import os
 
 ENTRY = "One star. He takes me to his meetings. I show them my best side. It is my butt."
@@ -52,7 +53,13 @@ def main() -> None:
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTRY)
-    print(f"wrote {path} ({len(ENTRY)} chars, {len(ENTRY.encode('utf-8'))} bytes)")
+    # Self-verify: read the file back and refuse a partial or altered write.
+    with open(path, "rb") as f:
+        written = f.read()
+    if written != ENTRY.encode("utf-8"):
+        raise SystemExit(f"verification failed: {path} does not match the entry")
+    digest = hashlib.sha256(written).hexdigest()
+    print(f"wrote {path} ({len(ENTRY)} chars, {len(ENTRY.encode('utf-8'))} bytes, sha256 {digest})")
 
 
 if __name__ == "__main__":
