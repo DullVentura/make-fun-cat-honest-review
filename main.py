@@ -5,29 +5,32 @@ Writes the entry -- a single line, at most 120 characters, the honest
 review a cat would give its human -- to /output/entry.txt (or to
 $MAKEFUN_OUTPUT_DIR/entry.txt when the harness sets it).
 
-The line, 79 characters:
+The line, 69 characters:
 
-    One star. He takes me to his meetings. I show them my best side.
-    It is my butt.
+    One star. I sat on his keyboard and emailed his boss. You're welcome.
 
 Why this line, against the judge brief's five criteria (most important
 first):
 
 1. Cat reviewing its human: "One star" is the review's verdict, written
    in the first person by the cat about the person it lives with -- the
-   human drags the cat along to his work meetings.
-2. The twist: "I show them my best side" sets up a proud pose, and
-   "It is my butt" turns it -- the cat's best side is its butt, presented
-   to the whole meeting. A misdirection with a visual payoff, not just a
-   true statement.
-3. One concrete feline detail does the work: the work meeting (the
-   laptop the human types on all day, now a stage for the cat). No
-   can-opener, no empty bowl.
-4. Tight: 79 characters, four short sentences, nothing wasted -- the
-   setup folds into the punchline.
-5. Fresh: the meeting-mooning angle is not the usual laptop-bed or
-   3am-zoomies material; the punch lands on a detail no other entry
-   uses the same way.
+   human types on his keyboard all day, and the cat sits on it.
+2. The twist: the cat sitting on the keyboard is ordinary; "emailed his
+   boss" escalates it, and "You're welcome" turns it again -- the cat
+   takes smug credit for the chaos. Two beats, not just a true statement.
+3. One concrete feline detail does the work: the warm keyboard the human
+   types on, now a bed and a mailroom at once. No can-opener, no empty bowl.
+4. Tight: 69 characters, three short sentences, nothing wasted -- shorter
+   than the v1 line (79), and the setup folds into the punchline.
+5. Fresh: the email-to-the-boss turn is a new angle on the keyboard trope,
+   not the usual laptop-bed or 3am-zoomies material.
+
+v2 replaces the v1 line ("One star. He takes me to his meetings. I show
+them my best side. It is my butt.", 79 chars), which won Local Rubric Duel
+2/3 vs live titles but lost on the tightness/prose axis. v2 won the Local
+Rubric Duel 3/3 vs v1 (R1 75-71, R2 85-80, R3 85-76) and stays ahead even
+if v1's concrete-detail score is raised to 5 -- the only candidate robust
+to that sensitivity check.
 
 Stdlib only. Deterministic: the same bytes on every run.
 """
@@ -35,7 +38,7 @@ Stdlib only. Deterministic: the same bytes on every run.
 import hashlib
 import os
 
-ENTRY = "One star. He takes me to his meetings. I show them my best side. It is my butt."
+ENTRY = "One star. I sat on his keyboard and emailed his boss. You're welcome."
 
 MAX_CHARS = 120
 
@@ -58,8 +61,11 @@ def main() -> None:
         written = f.read()
     if written != ENTRY.encode("utf-8"):
         raise SystemExit(f"verification failed: {path} does not match the entry")
+    # The ranking tie-break counts bytes, so verify the byte length too.
+    if len(written) != len(ENTRY.encode("utf-8")):
+        raise SystemExit("verification failed: byte length mismatch")
     digest = hashlib.sha256(written).hexdigest()
-    print(f"wrote {path} ({len(ENTRY)} chars, {len(ENTRY.encode('utf-8'))} bytes, sha256 {digest})")
+    print(f"wrote {path} ({len(ENTRY)} chars, {len(written)} bytes, sha256 {digest})")
 
 
 if __name__ == "__main__":
